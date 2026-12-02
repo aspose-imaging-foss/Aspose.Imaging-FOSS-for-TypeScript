@@ -1,0 +1,29 @@
+{
+  "name": "aspose-imaging-foss",
+  "version": "0.1.0-dev.0",
+  "description": "Image format detection and header probing in TypeScript.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "npm run build && node --test test/detect-format.test.mjs",
+    "prepack": "npm run build",
+    "test:reference": "npm run build && bash test/reference/check.sh"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3"
+  }
+}
