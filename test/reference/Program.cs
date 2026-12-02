@@ -26,6 +26,14 @@ var seeds = new[] {
         (258, 3, 3u, TiffTrailerOffset(3)) }, new byte[] { 12, 0, 8, 0, 8, 0 }),
     Convert.FromHexString("4D4D002A00000008000301000004000000010001117001010003000000020200012301020003000000030000003200000008001000080008"),
     Convert.FromHexString("49492A0001"),
+    Dicom(), DicomWithOversizedTransferSyntaxLength(),
+    DicomWithPixelInfo(512, 257, 16, ImplicitVrLittleEndian),
+    DicomWithPixelInfo(512, 257, 16, ExplicitVrBigEndian),
+    DicomWithPixelInfo(512, 257, 16, "1.2.840.10008.1.2.4.50"),
+    // A row followed by Pixel Data, with a column-like byte pattern in its payload.
+    [.. Dicom(), .. Convert.FromHexString("28001000555302000002E07F10004F5700000A00000028001100555302000101")],
+    // An undefined-length sequence before the column element.
+    [.. Dicom(), .. Convert.FromHexString("280010005553020000020800111153510000FFFFFFFF28001100555302000101")],
     DjVuMultiPage(320, 240, 3), DjVuMultiPage(12, 8, 2, bundled: false),
     File.ReadAllBytes(Path.Combine(args[0], "animation.png")),
     File.ReadAllBytes(Path.Combine(args[0], "animation.webp"))
@@ -39,7 +47,7 @@ void Emit(byte[] bytes)
     var format = detected.ToString().ToUpperInvariant();
     object? metadata = null;
     if (detected is ImageFormat.Bmp or ImageFormat.Ico or ImageFormat.Psd or ImageFormat.Emf or ImageFormat.Wmf
-        or ImageFormat.Jpeg or ImageFormat.Png or ImageFormat.Gif or ImageFormat.WebP or ImageFormat.Tiff or ImageFormat.DjVu)
+        or ImageFormat.Jpeg or ImageFormat.Png or ImageFormat.Gif or ImageFormat.WebP or ImageFormat.Tiff or ImageFormat.DjVu or ImageFormat.Dicom)
     {
         var result = ImageProbe.Probe(bytes);
         metadata = new { format = result.Format.ToString().ToUpperInvariant(), width = result.Width,

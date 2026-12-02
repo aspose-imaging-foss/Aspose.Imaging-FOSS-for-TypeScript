@@ -24,5 +24,5 @@ for await (const row of createInterface({ input: process.stdin, crlfDelay: Infin
   count++;
 }
 assert.equal(formats.size, 15, "Expected all 14 formats and UNKNOWN");
-assert.deepEqual(metadataFormats, new Set(["BMP", "ICO", "PSD", "EMF", "WMF", "JPEG", "PNG", "GIF", "WEBP", "TIFF", "DJVU"]));
+assert.deepEqual(metadataFormats, new Set(["BMP", "ICO", "PSD", "EMF", "WMF", "JPEG", "PNG", "GIF", "WEBP", "TIFF", "DJVU", "DICOM"]));
 console.log(`Matched C# detection on ${count} distinct inputs and all five metadata fields on ${metadataCount} inputs.`);

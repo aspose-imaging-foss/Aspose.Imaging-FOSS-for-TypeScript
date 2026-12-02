@@ -1,6 +1,7 @@
 import { detectFormat } from "./format.js";
 import { info, type ImageInfo } from "./image-info.js";
 import { gif, jpeg, png } from "./photos.js";
+import { dicom } from "./dicom.js";
 import { djvu } from "./djvu.js";
 import { tiff } from "./tiff.js";
 import { webp } from "./webp.js";
@@ -11,6 +12,7 @@ export function probe(data: Uint8Array): ImageInfo {
   const view = new DataView(data.buffer, data.byteOffset, data.byteLength);
   switch (format) {
     case "TIFF": return tiff(data, view);
+    case "DICOM": return dicom(data, view);
     case "DJVU": return djvu(data, view);
     case "JPEG": return jpeg(data, view);
     case "PNG": return png(data, view);
