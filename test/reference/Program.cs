@@ -21,6 +21,12 @@ var seeds = new[] {
     Jpeg(512, 0, 12), JpegEndingAfterMarker(), JpegWithZeroSegmentLength(),
     GifWithFrames(39, 21, 3), GifWithoutFrames(39, 21),
     WebPLossy(100, 25), WebPExtended(250, 30),
+    TiffWithSelfReferencingIfd(513, 600, 16),
+    TiffWithEntries(new[] { (256, 4, 1u, 90000u), (257, 3, 2u, 0x12345678u),
+        (258, 3, 3u, TiffTrailerOffset(3)) }, new byte[] { 12, 0, 8, 0, 8, 0 }),
+    Convert.FromHexString("4D4D002A00000008000301000004000000010001117001010003000000020200012301020003000000030000003200000008001000080008"),
+    Convert.FromHexString("49492A0001"),
+    DjVuMultiPage(320, 240, 3), DjVuMultiPage(12, 8, 2, bundled: false),
     File.ReadAllBytes(Path.Combine(args[0], "animation.png")),
     File.ReadAllBytes(Path.Combine(args[0], "animation.webp"))
 };
@@ -33,7 +39,7 @@ void Emit(byte[] bytes)
     var format = detected.ToString().ToUpperInvariant();
     object? metadata = null;
     if (detected is ImageFormat.Bmp or ImageFormat.Ico or ImageFormat.Psd or ImageFormat.Emf or ImageFormat.Wmf
-        or ImageFormat.Jpeg or ImageFormat.Png or ImageFormat.Gif or ImageFormat.WebP)
+        or ImageFormat.Jpeg or ImageFormat.Png or ImageFormat.Gif or ImageFormat.WebP or ImageFormat.Tiff or ImageFormat.DjVu)
     {
         var result = ImageProbe.Probe(bytes);
         metadata = new { format = result.Format.ToString().ToUpperInvariant(), width = result.Width,

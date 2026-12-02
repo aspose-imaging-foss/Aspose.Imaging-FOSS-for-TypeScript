@@ -83,6 +83,6 @@ test("placeable WMF converts signed bounds to integer pixels at 96 DPI", () => {
 });
 
 test("formats awaiting a metadata handler preserve their detected format", () => {
-  check(Buffer.from("49492a00", "hex"), expected("TIFF"));
+  check(Buffer.from("00000010667479706176696600000000", "hex"), expected("AVIF"));
   check(Buffer.alloc(0), expected("UNKNOWN"));
 });

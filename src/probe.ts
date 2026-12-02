@@ -1,6 +1,8 @@
 import { detectFormat } from "./format.js";
 import { info, type ImageInfo } from "./image-info.js";
 import { gif, jpeg, png } from "./photos.js";
+import { djvu } from "./djvu.js";
+import { tiff } from "./tiff.js";
 import { webp } from "./webp.js";
 
 /** Probe the supplied Uint8Array or Buffer from its first byte. */
@@ -8,6 +10,8 @@ export function probe(data: Uint8Array): ImageInfo {
   const format = detectFormat(data);
   const view = new DataView(data.buffer, data.byteOffset, data.byteLength);
   switch (format) {
+    case "TIFF": return tiff(data, view);
+    case "DJVU": return djvu(data, view);
     case "JPEG": return jpeg(data, view);
     case "PNG": return png(data, view);
     case "GIF": return gif(view);

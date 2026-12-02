@@ -19,7 +19,7 @@
   ],
   "scripts": {
     "build": "tsc -p tsconfig.json",
-    "test": "npm run build && node --test test/detect-format.test.mjs test/probe.test.mjs test/photos.test.mjs",
+    "test": "npm run build && node --test test/detect-format.test.mjs test/probe.test.mjs test/photos.test.mjs test/documents.test.mjs",
     "prepack": "npm run build",
     "test:reference": "npm run build && bash test/reference/check.sh"
   },
