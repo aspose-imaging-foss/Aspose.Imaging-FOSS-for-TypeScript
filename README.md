@@ -13,7 +13,7 @@ const header = Uint8Array.of(0xff, 0xd8, 0xff);
 const format: ImageFormat = detectFormat(header); // "JPEG"
 ```
 
-`probe(data: Uint8Array): ImageInfo` reads metadata from a byte array or Node.js buffer. Its fields are `format`, `width`, `height`, `bitDepth` and `frameCount`. Each numeric field is a positive integer or `null`. For AVIF and HEIC, the result contains the detected format and four null fields.
+`probe(data: Uint8Array): ImageInfo` reads metadata from a byte array or Node.js buffer. Its fields are `format`, `width`, `height`, `bitDepth` and `frameCount`. Each numeric field is a positive integer or `null`.
 
 | Format | Available metadata |
 | --- | --- |
@@ -24,6 +24,7 @@ const format: ImageFormat = detectFormat(header); // "JPEG"
 | TIFF | Dimensions and per-channel bit depth from the first image directory in either byte order. The page count includes each distinct directory whose entry count can be read, up to 65,536. |
 | DjVu | A single-page document reports one page. A complete bundled document counts inline page forms and skips shared resources. Indirect and truncated bundles report an unknown page count. Dimensions come from the first available page width and its corresponding height. |
 | DICOM | Width from Columns, height from Rows and bit depth from Bits Allocated. The probe reads Implicit VR Little Endian and Explicit VR Little/Big Endian. It stops at Pixel Data or an undefined-length element and preserves fields already read. Frame count is `null`. |
+| AVIF and HEIC | Dimensions come from the first spatial extent property (`ispe`) associated with the primary item. If the association is unavailable, the probe uses the largest `ispe` by area. Bit depth and frame count are `null`. |
 | BMP | Dimensions, bit count and one frame for OS/2 core and later DIB headers. Top-down images report the magnitude of the height. |
 | ICO | First entry dimensions and bit depth, plus the declared image count. A zero dimension byte represents 256 pixels. |
 | PSD | Dimensions, per-channel bit depth and one frame. |
@@ -40,7 +41,7 @@ With Git, Bash, .NET 10 SDK and a local clone of the C# repository, run the opti
 npm run test:reference -- ../Aspose.Imaging.Foss
 ```
 
-It builds the pinned C# sources in a temporary directory and compares both implementations on the original samples, encoded APNG and WebP animations, every prefix of each sample, single-byte mutations and overlapping signatures. It checks detection for every format and all five metadata fields for JPEG, PNG/APNG, GIF, WebP, BMP, ICO, PSD, EMF, WMF, TIFF, DjVu and DICOM.
+It builds the pinned C# sources in a temporary directory and compares both implementations on the original samples, encoded APNG and WebP animations, every prefix of each sample, single-byte mutations and overlapping signatures. It checks format detection and all five metadata fields for all 14 formats and unrecognized input.
 
 ## Porting milestones
 
@@ -53,6 +54,6 @@ Each milestone ends with a working public API or a testable group of formats and
 | 3. Photos and animation (complete) | JPEG, PNG/APNG, GIF and WebP metadata | Check dimensions and frame counts on static, animated and truncated images. |
 | 4. Document pages (complete) | TIFF directories and DjVu pages | Verify both TIFF byte orders, cyclic directories, and complete and partial DjVu bundles. |
 | 5. DICOM (complete) | Transfer syntax, Rows, Columns and BitsAllocated | Check implicit and explicit VR, both supported byte orders, and stopping at pixel data. |
-| 6. AVIF and HEIC | Primary image selection and bounded ISO box traversal | Match property associations, fallback dimensions and extended 64-bit box sizes. |
+| 6. AVIF and HEIC (complete) | Primary image selection and bounded ISO box traversal | Match property associations, fallback dimensions and extended 64-bit box sizes. |
 | 7. Node.js I/O | File and stream probes, asynchronous reads and AbortSignal | Check short reads, errors, cancellation, and ownership of caller-supplied resources. |
 | 8. Release verification | Repeatable cross-language checks and npm package validation | Exercise the installed tarball and compare all five result fields against C# in CI. |

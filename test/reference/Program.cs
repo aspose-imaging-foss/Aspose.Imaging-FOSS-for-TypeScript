@@ -10,6 +10,13 @@ var seeds = new[] {
     WebPLossless(84, 64), Ico(32, 32), TiffWithPages(85, 65, 8, 2), Psd(86, 66),
     Emf(87, 67), Wmf(88, 68), DicomWithPixelInfo(89, 69, 16), DjVu(90, 70),
     Avif(91, 71), Heic(92, 72), Heif("mif1", new[] { "avif" }, new[] { (12u, 9u) }),
+    Heif("heic", Array.Empty<string>(), new[] { (4032u, 3024u), (512u, 300u) }, 7,
+        new[] { (4u, new[] { 1, 2 }), (7u, new[] { 1, 3 }) }),
+    Heif("mif1", new[] { "avis" }, new[] { (4000u, 3000u), (640u, 480u) }, 0x10001,
+        new[] { (0x10001u, new[] { 3 }) }, pitmVersion: 1, ipmaVersion: 1, wideIpmaIndices: true),
+    Heif("heic", Array.Empty<string>(), new[] { (2000000000u, 2000000000u), (1999999999u, 2000000001u) }),
+    // Extended-size meta extends beyond the file and is clamped to its end.
+    [.. Avif(21, 13)[..16], .. Convert.FromHexString("000000016D657461FFFFFFFFFFFFFFFF"), .. Avif(21, 13)[24..]],
     BmpWithHeaderSize(16, 320, 240), BmpWithHeaderSize(64, 320, -240, 32),
     BmpWithHeaderSize(108, 50, 1), BmpWithHeaderSize(124, 20, -30),
     Bmp(-10, int.MinValue, 0), BmpCore(65535, 1, 0), Ico(0, 16, 32, 4),
@@ -45,14 +52,9 @@ void Emit(byte[] bytes)
     if (!seen.Add(encoded)) return;
     var detected = ImageProbe.DetectFormat(bytes);
     var format = detected.ToString().ToUpperInvariant();
-    object? metadata = null;
-    if (detected is ImageFormat.Bmp or ImageFormat.Ico or ImageFormat.Psd or ImageFormat.Emf or ImageFormat.Wmf
-        or ImageFormat.Jpeg or ImageFormat.Png or ImageFormat.Gif or ImageFormat.WebP or ImageFormat.Tiff or ImageFormat.DjVu or ImageFormat.Dicom)
-    {
-        var result = ImageProbe.Probe(bytes);
-        metadata = new { format = result.Format.ToString().ToUpperInvariant(), width = result.Width,
-            height = result.Height, bitDepth = result.BitDepth, frameCount = result.FrameCount };
-    }
+    var result = ImageProbe.Probe(bytes);
+    var metadata = new { format = result.Format.ToString().ToUpperInvariant(), width = result.Width,
+        height = result.Height, bitDepth = result.BitDepth, frameCount = result.FrameCount };
     Console.WriteLine(JsonSerializer.Serialize(new { encoded, format, metadata }));
 }
 
