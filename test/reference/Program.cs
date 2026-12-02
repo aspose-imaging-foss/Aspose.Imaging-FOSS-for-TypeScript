@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Text.Json;
 using Aspose.Imaging.Foss;
 using static Aspose.Imaging.Foss.Tests.SampleImages;
@@ -16,7 +17,12 @@ var seeds = new[] {
     EmfWithBounds(int.MinValue, 0, int.MaxValue, 9), EmfWithBounds(10, 11, 10, 11),
     EmfWithBounds(0, 0, -1, -1), WmfWithBounds(3000, 1500, 0, 0, 1440),
     WmfWithBounds(0, 0, 1, 2, 0), WmfWithBounds(-1, -4, 10, 20, 100),
-    Convert.FromHexString("01000900000300000000000000000000")
+    Convert.FromHexString("01000900000300000000000000000000"),
+    Jpeg(512, 0, 12), JpegEndingAfterMarker(), JpegWithZeroSegmentLength(),
+    GifWithFrames(39, 21, 3), GifWithoutFrames(39, 21),
+    WebPLossy(100, 25), WebPExtended(250, 30),
+    File.ReadAllBytes(Path.Combine(args[0], "animation.png")),
+    File.ReadAllBytes(Path.Combine(args[0], "animation.webp"))
 };
 var seen = new HashSet<string>();
 void Emit(byte[] bytes)
@@ -26,7 +32,8 @@ void Emit(byte[] bytes)
     var detected = ImageProbe.DetectFormat(bytes);
     var format = detected.ToString().ToUpperInvariant();
     object? metadata = null;
-    if (detected is ImageFormat.Bmp or ImageFormat.Ico or ImageFormat.Psd or ImageFormat.Emf or ImageFormat.Wmf)
+    if (detected is ImageFormat.Bmp or ImageFormat.Ico or ImageFormat.Psd or ImageFormat.Emf or ImageFormat.Wmf
+        or ImageFormat.Jpeg or ImageFormat.Png or ImageFormat.Gif or ImageFormat.WebP)
     {
         var result = ImageProbe.Probe(bytes);
         metadata = new { format = result.Format.ToString().ToUpperInvariant(), width = result.Width,
@@ -37,18 +44,16 @@ void Emit(byte[] bytes)
 
 foreach (var sample in seeds)
 {
-    // Cap the input to one byte beyond the C# detection window.
-    var header = sample[..Math.Min(sample.Length, 133)];
-    for (int n = 0; n <= header.Length; n++) Emit(header[..n]);
-    for (int i = 0; i < header.Length; i++)
+    for (int n = 0; n <= sample.Length; n++) Emit(sample[..n]);
+    for (int i = 0; i < sample.Length; i++)
     {
-        var changed = (byte[])header.Clone();
+        var changed = (byte[])sample.Clone();
         changed[i] ^= 0xff;
         Emit(changed);
     }
     // An overlapping DICOM marker tests handler priority.
     var overlap = new byte[132];
-    Array.Copy(header, overlap, Math.Min(header.Length, 128));
+    Array.Copy(sample, overlap, Math.Min(sample.Length, 128));
     "DICM"u8.CopyTo(overlap.AsSpan(128));
     Emit(overlap);
 }

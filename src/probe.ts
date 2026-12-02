@@ -1,33 +1,17 @@
-import { detectFormat, type ImageFormat } from "./format.js";
-
-/** Header metadata. Unavailable numeric fields are null. */
-export interface ImageInfo {
-  readonly format: ImageFormat;
-  readonly width: number | null;
-  readonly height: number | null;
-  readonly bitDepth: number | null;
-  readonly frameCount: number | null;
-}
-
-function positive(value: number | null): number | null {
-  return value !== null && value > 0 && value <= 0x7fffffff ? value : null;
-}
-
-function info(
-  format: ImageFormat,
-  width: number | null = null,
-  height: number | null = null,
-  bitDepth: number | null = null,
-  frameCount: number | null = null,
-): ImageInfo {
-  return { format, width: positive(width), height: positive(height), bitDepth: positive(bitDepth), frameCount };
-}
+import { detectFormat } from "./format.js";
+import { info, type ImageInfo } from "./image-info.js";
+import { gif, jpeg, png } from "./photos.js";
+import { webp } from "./webp.js";
 
 /** Probe the supplied Uint8Array or Buffer from its first byte. */
 export function probe(data: Uint8Array): ImageInfo {
   const format = detectFormat(data);
   const view = new DataView(data.buffer, data.byteOffset, data.byteLength);
   switch (format) {
+    case "JPEG": return jpeg(data, view);
+    case "PNG": return png(data, view);
+    case "GIF": return gif(view);
+    case "WEBP": return webp(data, view);
     case "BMP": {
       if (view.getUint32(14, true) === 12) {
         if (view.byteLength < 26) break;

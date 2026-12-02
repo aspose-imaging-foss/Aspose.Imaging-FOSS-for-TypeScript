@@ -7,7 +7,7 @@ export type ImageFormat =
 const signatureBytes = 132;
 const heicBrands = new Set(["heic", "heix", "hevc", "hevx", "heim", "heis", "hevm", "hevs"]);
 
-function matches(header: Uint8Array, offset: number, signature: string): boolean {
+export function matches(header: Uint8Array, offset: number, signature: string): boolean {
   if (offset + signature.length > header.length) return false;
   for (let i = 0; i < signature.length; i++) {
     if (header[offset + i] !== signature.charCodeAt(i)) return false;

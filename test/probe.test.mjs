@@ -1,19 +1,5 @@
-import assert from "node:assert/strict";
 import test from "node:test";
-import { probe } from "aspose-imaging-foss";
-
-function expected(format, width = null, height = null, bitDepth = null, frameCount = null) {
-  return { format, width, height, bitDepth, frameCount };
-}
-
-// Surround the view with unrelated bytes to catch offset and length mistakes.
-function check(header, result) {
-  const backing = Buffer.alloc(header.length + 32, 0xab);
-  header.copy(backing, 7);
-  const slice = backing.subarray(7, 7 + header.length);
-  assert.deepEqual(probe(slice), result);
-  assert.deepEqual(probe(new Uint8Array(slice.buffer, slice.byteOffset, slice.byteLength)), result);
-}
+import { check, expected } from "./check-probe.mjs";
 
 function dib(size, width, height, depth) {
   const core = size === 12;
@@ -97,6 +83,6 @@ test("placeable WMF converts signed bounds to integer pixels at 96 DPI", () => {
 });
 
 test("formats awaiting a metadata handler preserve their detected format", () => {
-  check(Buffer.from("ffd8ff", "hex"), expected("JPEG"));
+  check(Buffer.from("49492a00", "hex"), expected("TIFF"));
   check(Buffer.alloc(0), expected("UNKNOWN"));
 });
