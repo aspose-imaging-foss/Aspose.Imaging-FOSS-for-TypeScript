@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Text.Json;
 using Aspose.Imaging.Foss;
 using static Aspose.Imaging.Foss.Tests.SampleImages;
 
@@ -7,14 +8,31 @@ var seeds = new[] {
     Png(80, 60), Jpeg(81, 61), Gif(82, 62), Bmp(83, -63), BmpCore(24, 32),
     WebPLossless(84, 64), Ico(32, 32), TiffWithPages(85, 65, 8, 2), Psd(86, 66),
     Emf(87, 67), Wmf(88, 68), DicomWithPixelInfo(89, 69, 16), DjVu(90, 70),
-    Avif(91, 71), Heic(92, 72), Heif("mif1", new[] { "avif" }, new[] { (12u, 9u) })
+    Avif(91, 71), Heic(92, 72), Heif("mif1", new[] { "avif" }, new[] { (12u, 9u) }),
+    BmpWithHeaderSize(16, 320, 240), BmpWithHeaderSize(64, 320, -240, 32),
+    BmpWithHeaderSize(108, 50, 1), BmpWithHeaderSize(124, 20, -30),
+    Bmp(-10, int.MinValue, 0), BmpCore(65535, 1, 0), Ico(0, 16, 32, 4),
+    Ico(32, 0, 0), Ico(24, 24, imageCount: 0), Psd(-1, 1024, 16),
+    EmfWithBounds(int.MinValue, 0, int.MaxValue, 9), EmfWithBounds(10, 11, 10, 11),
+    EmfWithBounds(0, 0, -1, -1), WmfWithBounds(3000, 1500, 0, 0, 1440),
+    WmfWithBounds(0, 0, 1, 2, 0), WmfWithBounds(-1, -4, 10, 20, 100),
+    Convert.FromHexString("01000900000300000000000000000000")
 };
 var seen = new HashSet<string>();
 void Emit(byte[] bytes)
 {
     var encoded = Convert.ToBase64String(bytes);
-    if (seen.Add(encoded))
-        Console.WriteLine($"{ImageProbe.DetectFormat(bytes).ToString().ToUpperInvariant()},{encoded}");
+    if (!seen.Add(encoded)) return;
+    var detected = ImageProbe.DetectFormat(bytes);
+    var format = detected.ToString().ToUpperInvariant();
+    object? metadata = null;
+    if (detected is ImageFormat.Bmp or ImageFormat.Ico or ImageFormat.Psd or ImageFormat.Emf or ImageFormat.Wmf)
+    {
+        var result = ImageProbe.Probe(bytes);
+        metadata = new { format = result.Format.ToString().ToUpperInvariant(), width = result.Width,
+            height = result.Height, bitDepth = result.BitDepth, frameCount = result.FrameCount };
+    }
+    Console.WriteLine(JsonSerializer.Serialize(new { encoded, format, metadata }));
 }
 
 foreach (var sample in seeds)
