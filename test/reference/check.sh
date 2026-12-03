@@ -10,4 +10,4 @@ git -C "$repository" archive "$revision" src/Aspose.Imaging.Foss \
     tests/Aspose.Imaging.Foss.Tests/TestData | tar -x -C "$work/reference"
 cp test/reference/{Oracle.csproj,Program.cs} "$work/oracle/"
 dotnet build "$work/oracle/Oracle.csproj" --source "$work/feed" -o "$work/bin" --verbosity quiet
-dotnet "$work/bin/Oracle.dll" "$work/reference/tests/Aspose.Imaging.Foss.Tests/TestData" | node test/reference/compare.mjs
+dotnet "$work/bin/Oracle.dll" "$work/reference/tests/Aspose.Imaging.Foss.Tests/TestData" | node test/reference/compare.mjs "$work/input.bin"

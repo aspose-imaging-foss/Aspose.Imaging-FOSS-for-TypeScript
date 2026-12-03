@@ -31,6 +31,22 @@ const format: ImageFormat = detectFormat(header); // "JPEG"
 | EMF | Pixel dimensions calculated from inclusive device bounds and one frame. |
 | WMF | Placeable headers with a nonzero units-per-inch value give dimensions at 96 DPI and one frame. Standard WMF headers give only the format. |
 
+## Files and Node.js streams
+
+`probeFile(pathOrFd)` reads a regular file synchronously. `await probeFileAsync(pathOrHandle, { signal })` uses asynchronous file reads. Paths may be strings, file URLs or buffers. Both functions start at offset zero, seek to metadata as needed and close files they open. Caller-supplied descriptors and file handles stay open at their original position.
+
+`await probeStream(readable, { signal })` consumes the remaining bytes of a Node.js binary readable and buffers them for random-access parsing. For large local files, the file API can skip image payloads. `await detectFormatStream(readable, { signal })` consumes up to 132 bytes for detection and leaves the remainder available. Pass a stream with no other active consumer. Both functions respect the stream's own end-of-stream and auto-destroy behavior.
+
+The options argument is optional. A pre-aborted signal rejects before opening a file or reading a stream. Cancellation rejects with the signal's reason, including while a stream is waiting for data. Read errors propagate to the caller.
+
+```ts
+import { probeFileAsync, probeStream } from "aspose-imaging-foss";
+import { Readable } from "node:stream";
+
+const info = await probeFileAsync("scan.tif");
+const fromStream = await probeStream(Readable.from([Uint8Array.of(0xff, 0xd8, 0xff)]));
+```
+
 ## Build and test
 
 Run `npm ci` and `npm test` from this directory. The tests import the compiled public entry point and cover all 14 formats, short inputs, nonzero byte offsets, signature precedence, and ISO file type box boundaries.
@@ -41,7 +57,7 @@ With Git, Bash, .NET 10 SDK and a local clone of the C# repository, run the opti
 npm run test:reference -- ../Aspose.Imaging.Foss
 ```
 
-It builds the pinned C# sources in a temporary directory and compares both implementations on the original samples, encoded APNG and WebP animations, every prefix of each sample, single-byte mutations and overlapping signatures. It checks format detection and all five metadata fields for all 14 formats and unrecognized input.
+It builds the pinned C# sources in a temporary directory and compares both implementations on the original samples, encoded APNG and WebP animations, every prefix of each sample, single-byte mutations and overlapping signatures. It checks format detection and all five metadata fields for all 14 formats and unrecognized input through the byte array, file and stream APIs.
 
 ## Porting milestones
 
@@ -55,5 +71,5 @@ Each milestone ends with a working public API or a testable group of formats and
 | 4. Document pages (complete) | TIFF directories and DjVu pages | Verify both TIFF byte orders, cyclic directories, and complete and partial DjVu bundles. |
 | 5. DICOM (complete) | Transfer syntax, Rows, Columns and BitsAllocated | Check implicit and explicit VR, both supported byte orders, and stopping at pixel data. |
 | 6. AVIF and HEIC (complete) | Primary image selection and bounded ISO box traversal | Match property associations, fallback dimensions and extended 64-bit box sizes. |
-| 7. Node.js I/O | File and stream probes, asynchronous reads and AbortSignal | Check short reads, errors, cancellation, and ownership of caller-supplied resources. |
+| 7. Node.js I/O (complete) | File and stream probes, asynchronous reads and AbortSignal | Check short reads, errors, cancellation, and ownership of caller-supplied resources. |
 | 8. Release verification | Repeatable cross-language checks and npm package validation | Exercise the installed tarball and compare all five result fields against C# in CI. |

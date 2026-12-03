@@ -4,7 +4,7 @@ export type ImageFormat =
   | "PSD" | "EMF" | "WMF" | "DICOM" | "DJVU" | "AVIF" | "HEIC"
   | "UNKNOWN";
 
-const signatureBytes = 132;
+export const signatureBytes = 132;
 const heicBrands = new Set(["heic", "heix", "hevc", "hevx", "heim", "heis", "hevm", "hevs"]);
 
 export function matches(header: Uint8Array, offset: number, signature: string): boolean {

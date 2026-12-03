@@ -1,4 +1,5 @@
-import { detectFormat } from "./format.js";
+import type { Reads } from "./input.js";
+import { detectFormat, signatureBytes } from "./format.js";
 import { info, type ImageInfo } from "./image-info.js";
 import { gif, jpeg, png } from "./photos.js";
 import { heif } from "./heif.js";
@@ -9,18 +10,30 @@ import { webp } from "./webp.js";
 
 /** Probe the supplied Uint8Array or Buffer from its first byte. */
 export function probe(data: Uint8Array): ImageInfo {
-  const format = detectFormat(data);
-  const view = new DataView(data.buffer, data.byteOffset, data.byteLength);
+  const bytes = Buffer.from(data.buffer, data.byteOffset, data.byteLength);
+  const parser = probeRanges(bytes.length);
+  let step = parser.next();
+  while (!step.done) {
+    const { offset, length } = step.value;
+    step = parser.next(bytes.subarray(offset, offset + length));
+  }
+  return step.value;
+}
+
+export function* probeRanges(size: number): Reads<ImageInfo> {
+  const header = yield { offset: 0, length: Math.min(signatureBytes, size) };
+  const format = detectFormat(header);
+  const view = new DataView(header.buffer, header.byteOffset, header.byteLength);
   switch (format) {
     case "AVIF":
-    case "HEIC": return heif(format, view);
-    case "TIFF": return tiff(data, view);
-    case "DICOM": return dicom(data, view);
-    case "DJVU": return djvu(data, view);
-    case "JPEG": return jpeg(data, view);
-    case "PNG": return png(data, view);
-    case "GIF": return gif(view);
-    case "WEBP": return webp(data, view);
+    case "HEIC": return yield* heif(format, size);
+    case "TIFF": return yield* tiff(header, size);
+    case "DICOM": return yield* dicom(size);
+    case "DJVU": return yield* djvu(header, size);
+    case "JPEG": return yield* jpeg(size);
+    case "PNG": return yield* png(header, size);
+    case "GIF": return yield* gif(header, size);
+    case "WEBP": return yield* webp(header, size);
     case "BMP": {
       if (view.getUint32(14, true) === 12) {
         if (view.byteLength < 26) break;
