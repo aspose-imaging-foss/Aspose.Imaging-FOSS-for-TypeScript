@@ -59,6 +59,17 @@ npm run test:reference -- ../Aspose.Imaging.Foss
 
 It builds the pinned C# sources in a temporary directory and compares both implementations on the original samples, encoded APNG and WebP animations, every prefix of each sample, single-byte mutations and overlapping signatures. It checks format detection and all five metadata fields for all 14 formats and unrecognized input through the byte array, file and stream APIs.
 
+## Release verification
+
+Run the same check as GitHub Actions from a clean checkout with Node.js, npm, Bash, Git, the .NET 10 SDK and a local clone of the C# repository:
+
+```sh
+npm ci
+npm run verify:release -- ../Aspose.Imaging.Foss
+```
+
+The command builds an npm tarball and installs it into a temporary ESM consumer. It type-checks the public declarations, runs the test suite against the installed package, and compares the installed byte array, file and stream APIs with the pinned C# implementation. GitHub Actions runs this check on pushes and pull requests using Node.js 22.0.0, 24.x and 26.x.
+
 ## Porting milestones
 
 Each milestone ends with a working public API or a testable group of formats and its own review.
@@ -72,4 +83,4 @@ Each milestone ends with a working public API or a testable group of formats and
 | 5. DICOM (complete) | Transfer syntax, Rows, Columns and BitsAllocated | Check implicit and explicit VR, both supported byte orders, and stopping at pixel data. |
 | 6. AVIF and HEIC (complete) | Primary image selection and bounded ISO box traversal | Match property associations, fallback dimensions and extended 64-bit box sizes. |
 | 7. Node.js I/O (complete) | File and stream probes, asynchronous reads and AbortSignal | Check short reads, errors, cancellation, and ownership of caller-supplied resources. |
-| 8. Release verification | Repeatable cross-language checks and npm package validation | Exercise the installed tarball and compare all five result fields against C# in CI. |
+| 8. Release verification (complete) | Repeatable cross-language checks and npm package validation | Exercise the installed tarball and compare all five result fields against C# in CI. |

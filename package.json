@@ -21,7 +21,8 @@
     "build": "tsc -p tsconfig.json",
     "test": "npm run build && node --test test/detect-format.test.mjs test/probe.test.mjs test/photos.test.mjs test/documents.test.mjs test/dicom.test.mjs test/heif.test.mjs test/io.test.mjs",
     "prepack": "npm run build",
-    "test:reference": "npm run build && bash test/reference/check.sh"
+    "test:reference": "npm run build && bash test/reference/check.sh",
+    "verify:release": "bash test/release/check.sh"
   },
   "devDependencies": {
     "typescript": "5.9.3"
